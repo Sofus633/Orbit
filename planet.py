@@ -1,11 +1,11 @@
 import pygame
 import math
 import numpy as np
-from constant import SCREEN_SIZE, screen, objects, G
+from constant import SCREEN_SIZE, screen, objects, G, COLLITION_DISTANCE, BALL_RADIUS
 from vector import Vector2
 
 class Planet:
-    def __init__(self, size=10 ,mass=1, name="unnamed", pos=Vector2(SCREEN_SIZE[0]/2, SCREEN_SIZE[1]/2), velo=Vector2()):
+    def __init__(self, size=BALL_RADIUS ,mass=1, name="unnamed", pos=Vector2(SCREEN_SIZE[0]/2, SCREEN_SIZE[1]/2), velo=Vector2()):
         self.mass = mass
         self.name = name
         self.pos = pos
@@ -18,12 +18,10 @@ class Planet:
             self.velo.x *= -1
         if self.pos.y > SCREEN_SIZE[1] or self.pos.y < 0:
             self.velo.y *= -1
-         
 
         self.pos += self.velo
 
     def display(self):
-        print("display", self.pos.get())
         pygame.draw.circle(screen, self.color, self.pos.get(), self.size) 
 
 
@@ -33,8 +31,6 @@ def appgravforce():
         for y in range(i+1,len(objects)):
 
             dist = math.sqrt((objects[i].pos.x - objects[y].pos.x)**2) + math.sqrt((objects[i].pos.y - objects[y].pos.y)**2)
-            print(dist, "dist")
-            print(math.sqrt((G*objects[i].mass) / dist**2), "SPEED", objects[y].velo.length())
             dirrection = objects[i].pos - objects[y].pos
             if dist ==0:
                 dist = 0.01
@@ -43,10 +39,8 @@ def appgravforce():
             dirrection = objects[i].pos -  objects[y].pos 
             objects[i].velo += dirrection.set_norm(force) / objects[i].mass * -1
             objects[y].velo += dirrection.set_norm(force) / objects[y].mass
-            
 
-
-            if dist < 10:
+            if dist < COLLITION_DISTANCE:
                 collition(objects[i], objects[y])
 
 def collition(ball1, ball2):
